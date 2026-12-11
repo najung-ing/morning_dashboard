@@ -1,0 +1,11 @@
+{
+  "name": "아침 대시보드",
+  "short_name": "아침 대시보드",
+  "description": "방화동·후암동 날씨, 밤사이 뉴스, WWE, 토요일 10K 러닝대회 트래커",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220"
+}
