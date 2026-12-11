@@ -50,7 +50,7 @@ main{display:flex;height:100vh;width:100vw;overflow:hidden}
 .panel h3 span{color:#8fa8c4;font-size:.75em;font-weight:500}
 /* forecast */
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:clamp(5px,.8vw,12px);height:100%}
-.day{background:#13203a;border:1px solid #22344f;border-radius:12px;padding:clamp(8px,1.6vh,16px) 6px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:clamp(2px,.7vh,8px);overflow:hidden}
+.day{background:#13203a;border:1px solid #22344f;border-radius:12px;padding:clamp(8px,1.6vh,16px) 6px;text-align:center;display:flex;flex-direction:column;justify-content:flex-start;gap:clamp(2px,.7vh,8px);overflow:hidden}
 .day .d{font-size:clamp(13px,2.3vh,20px);font-weight:700}
 .day .s{font-size:clamp(11px,1.9vh,17px);color:#cfe0f5;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .day .t{font-size:clamp(15px,2.7vh,24px);font-weight:800}
@@ -60,14 +60,14 @@ main{display:flex;height:100vh;width:100vw;overflow:hidden}
 .news-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:clamp(6px,1.2vh,12px);height:100%}
 .cat{background:#13203a;border:1px solid #22344f;border-radius:12px;padding:clamp(7px,1.4vh,13px) clamp(9px,1.1vw,15px);overflow:hidden;display:flex;flex-direction:column}
 .cat h4{font-size:clamp(13px,2.3vh,20px);color:#7dd3fc;margin-bottom:clamp(4px,.8vh,8px);flex:none}
-.news-item{flex:1;min-height:0;padding:clamp(2px,.5vh,5px) 0;border-top:1px solid #1e2c44;display:flex;flex-direction:column;justify-content:center}
+.news-item{flex:1;min-height:0;padding:clamp(2px,.5vh,5px) 0;border-top:1px solid #1e2c44;display:flex;flex-direction:column;justify-content:flex-start}
 .news-item:first-of-type{border-top:none}
 .news-item .t{font-size:clamp(12px,2.05vh,18px);font-weight:700;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .news-item .s{font-size:clamp(11px,1.85vh,16px);color:#b9c9dd;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .news-item .src{font-size:clamp(10px,1.6vh,14px);color:#7e93ad}
 /* wwe */
 .wwe-list{display:flex;flex-direction:column;gap:clamp(7px,1.4vh,14px);height:100%}
-.wwe-item{flex:1;background:#13203a;border:1px solid #22344f;border-radius:12px;padding:clamp(8px,1.6vh,16px) clamp(10px,1.2vw,18px);overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+.wwe-item{flex:1;background:#13203a;border:1px solid #22344f;border-radius:12px;padding:clamp(8px,1.6vh,16px) clamp(10px,1.2vw,18px);overflow:hidden;display:flex;flex-direction:column;justify-content:flex-start}
 .wwe-item .t{font-size:clamp(14px,2.6vh,23px);font-weight:700;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .wwe-item .s{font-size:clamp(12px,2.1vh,18px);color:#b9c9dd;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:4px}
 .wwe-item .src{font-size:clamp(11px,1.8vh,15px);color:#7e93ad;margin-top:4px}
@@ -113,10 +113,35 @@ main{display:flex;height:100vh;width:100vw;overflow:hidden}
   .news-item:nth-of-type(3){display:none}
   .race-grid{grid-template-columns:1fr 1fr}
 }
-@media (max-width:900px){
+/* 가로 화면에서는 절대 세로로 쌓지 않는다: 1080p 가로의 CSS 너비는 900px 이하라서
+   기존 max-width:900px 규칙이 가로에서도 세로 쌓기로 바뀌어, 왼쪽 42%·오른쪽 58%로
+   쪼개지면서 카드 안 글자가 위아래로 잘렸던 게 이번 버그의 원인이다. */
+@media (max-width:900px) and (orientation:portrait){
   main{flex-direction:column}
   .left,.right{width:100%;min-width:0}
   .left{height:42%}.right{height:58%}
+}
+@media (max-height:560px){
+  .clock{font-size:32px}
+  .date-line{font-size:13px}
+  .dong{padding:6px 10px}
+  .dong .tomorrow{display:none}
+  .left-foot{display:none}
+  .tab{padding:6px 4px;font-size:12px}
+  .ctl{padding:6px 6px;font-size:11px}
+  .news-item .s{display:none}
+  .wwe-item .s{-webkit-line-clamp:1}
+  .race .note{display:none}
+  .race-notes{display:none}
+  .cancelled{-webkit-line-clamp:1}
+}
+@media (max-height:460px){
+  .clock{font-size:28px}
+  .dong .row{font-size:11px}
+  .temp{font-size:26px}
+  .panel h3{font-size:14px;margin-bottom:4px}
+  .day .s{display:none}
+  .news-item:nth-of-type(3){display:none}
 }
 </style>
 </head>
