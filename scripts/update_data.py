@@ -10,7 +10,7 @@ Races: preserved from the existing data.json; only the red-banner window
       by Muse, because cancellation checks need judgement.
 On any fetch failure the previous section is kept, never blanked.
 """
-import json, re, sys, urllib.parse, urllib.request
+import json, re, sys, time, urllib.parse, urllib.request
 from email.utils import parsedate_to_datetime
 import xml.etree.ElementTree as ET
 from datetime import date, datetime, timedelta, timezone
@@ -24,12 +24,15 @@ DONGS = [
     {"id": "banghwa", "name": "방화동", "district": "강서구", "lat": 37.574, "lon": 126.812},
     {"id": "huam", "name": "후암동", "district": "용산구", "lat": 37.549, "lon": 126.976},
 ]
+# (id, label, query, hl, gl) — when:2d keeps Google News from surfacing
+# weeks-old items; WWE uses the English feed because the Korean feed
+# misses show news (e.g. it had nothing on the Dec 12-14 Perth shows).
 NEWS_QUERIES = [
-    ("economy", "경제", "한국 경제"),
-    ("society", "사회", "한국 사회"),
-    ("it", "IT", "IT 인공지능"),
-    ("appliances", "가전업계", "삼성전자 LG전자 가전"),
-    ("wwe", "WWE", "WWE"),
+    ("economy", "경제", "한국 경제 when:2d", "ko", "KR"),
+    ("society", "사회", "한국 사회 when:2d", "ko", "KR"),
+    ("it", "IT", "IT 인공지능 when:2d", "ko", "KR"),
+    ("appliances", "가전업계", "삼성전자 LG전자 가전 when:2d", "ko", "KR"),
+    ("wwe", "WWE", "WWE Raw SmackDown when:2d", "en", "US"),
 ]
 WMO = {0:"맑음",1:"대체로 맑음",2:"부분적 흐림",3:"흐림",45:"안개",48:"안개",
        51:"이슬비",53:"이슬비",55:"이슬비",61:"비",63:"비",65:"비",
@@ -37,10 +40,23 @@ WMO = {0:"맑음",1:"대체로 맑음",2:"부분적 흐림",3:"흐림",45:"안�
        85:"눈 소나기",86:"눈 소나기",95:"뇌우",96:"뇌우",99:"뇌우"}
 WEEKDAYS = "월화수목금토일"
 
+def fetch_bytes(url):
+    # 2026-12-15: one transient Open-Meteo failure left yesterday's
+    # weather on the dashboard all day. Retry before giving up.
+    last = None
+    for attempt in range(3):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "morning-dashboard/1.0"})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return r.read()
+        except Exception as e:
+            last = e
+            if attempt < 2:
+                time.sleep(5 * (attempt + 1))
+    raise last
+
 def get_json(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "morning-dashboard/1.0"})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return json.load(r)
+    return json.loads(fetch_bytes(url))
 
 def grade_pm25(v):
     return "좋음" if v <= 15 else "보통" if v <= 35 else "나쁨" if v <= 75 else "매우나쁨"
@@ -91,12 +107,10 @@ def pub_date(s):
 
 def news():
     cats = []
-    for cid, label, query in NEWS_QUERIES:
+    for cid, label, query, hl, gl in NEWS_QUERIES:
         url = ("https://news.google.com/rss/search?q=" +
-               urllib.parse.quote(query) + "&hl=ko&gl=KR&ceid=KR:ko")
-        req = urllib.request.Request(url, headers={"User-Agent": "morning-dashboard/1.0"})
-        with urllib.request.urlopen(req, timeout=30) as r:
-            root = ET.fromstring(r.read())
+               urllib.parse.quote(query) + f"&hl={hl}&gl={gl}&ceid={gl}:{hl}")
+        root = ET.fromstring(fetch_bytes(url))
         items = []
         for it in root.iter("item"):
             title = re.sub(r"\s*-\s*[^-]+$", "", it.findtext("title", "")).strip()
