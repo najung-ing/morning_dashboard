@@ -105,6 +105,22 @@ def pub_date(s):
     except Exception:
         return ""
 
+def translate_ko(text):
+    """Best-effort EN->KO for WWE headlines (Jung asked for Korean).
+    Unofficial Google Translate endpoint; on any failure keep English."""
+    try:
+        q = urllib.parse.urlencode({"client": "gtx", "sl": "en", "tl": "ko",
+                                    "dt": "t", "q": text})
+        req = urllib.request.Request(
+            "https://translate.googleapis.com/translate_a/single?" + q,
+            headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            data = json.loads(r.read())
+        out = "".join(seg[0] for seg in data[0] if seg and seg[0]).strip()
+        return out or text
+    except Exception:
+        return text
+
 def news():
     cats = []
     for cid, label, query, hl, gl in NEWS_QUERIES:
@@ -114,6 +130,8 @@ def news():
         items = []
         for it in root.iter("item"):
             title = re.sub(r"\s*-\s*[^-]+$", "", it.findtext("title", "")).strip()
+            if cid == "wwe":
+                title = translate_ko(title)
             src = it.find("source")
             items.append({"title": title, "summary": "",
                           "source": src.text if src is not None else "",

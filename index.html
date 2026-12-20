@@ -19,7 +19,7 @@ button{font-family:inherit;cursor:pointer}
 main{display:flex;height:100vh;width:100vw;overflow:hidden}
 /* ---------- LEFT 35% ---------- */
 .left{width:35%;min-width:35%;height:100%;padding:clamp(10px,1.8vh,22px) clamp(12px,1.6vw,26px);display:flex;flex-direction:column;gap:clamp(6px,1.2vh,14px);background:#0e1626;border-right:1px solid #1e2c44;overflow:hidden}
-.clock{font-size:clamp(44px,9.5vh,88px);font-weight:800;line-height:1;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.clock{font-size:clamp(54px,13vh,112px);font-weight:900;line-height:1;letter-spacing:0;font-variant-numeric:tabular-nums}.clock .sec{font-size:.42em;font-weight:700;opacity:.7}
 .date-line{font-size:clamp(14px,2.4vh,22px);color:#a9bdd6}
 .updated{font-size:clamp(11px,1.8vh,16px);color:#7e93ad}
 .dong{background:#13203a;border:1px solid #22344f;border-radius:14px;padding:clamp(8px,1.6vh,16px) clamp(10px,1.4vw,18px)}
@@ -225,7 +225,7 @@ function tick(){
   const now = new Date();
   const t = new Intl.DateTimeFormat("ko-KR",{timeZone:"Asia/Seoul",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(now);
   const d = new Intl.DateTimeFormat("ko-KR",{timeZone:"Asia/Seoul",year:"numeric",month:"long",day:"numeric",weekday:"long"}).format(now);
-  $("#clock").textContent = t;
+  $("#clock").innerHTML = t.slice(0,5) + '<span class="sec">' + t.slice(5) + '</span>';
   $("#dateLine").textContent = d;
 }
 tick(); setInterval(tick, 1000);
