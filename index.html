@@ -16,7 +16,7 @@ html,body{height:100%}
 body{background:#0b1220;color:#e8eef7;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR","Apple SD Gothic Neo",sans-serif;overflow:hidden}
 a{color:#8ec5ff;text-decoration:none}
 button{font-family:inherit;cursor:pointer}
-main{display:flex;height:100vh;width:100vw;overflow:hidden}
+main{display:flex;height:calc(100vh - 74px);width:100vw;overflow:hidden}
 /* ---------- LEFT 35% ---------- */
 .left{width:35%;min-width:35%;height:100%;padding:clamp(10px,1.8vh,22px) clamp(12px,1.6vw,26px);display:flex;flex-direction:column;gap:clamp(6px,1.2vh,14px);background:#0e1626;border-right:1px solid #1e2c44;overflow:hidden}
 .clock{font-size:clamp(68px,17vh,150px);font-weight:900;line-height:1;letter-spacing:0;font-variant-numeric:tabular-nums}.clock .sec{font-size:.42em;font-weight:700;opacity:.7}
@@ -148,6 +148,17 @@ main{display:flex;height:100vh;width:100vw;overflow:hidden}
   .day .s{display:none}
   .news-item:nth-of-type(3){display:none}
 }
+
+.music-bar{height:74px;display:flex;align-items:center;gap:16px;padding:10px 18px;background:#0e1626;border-top:1px solid #1e2c44;box-sizing:border-box}
+.music-note{width:50px;height:50px;border-radius:12px;background:linear-gradient(135deg,#c41230,#7c3aed);display:flex;align-items:center;justify-content:center;font-size:24px;flex:none;color:#fff}
+.music-meta{flex:1;min-width:0}
+.music-title{font-size:clamp(17px,2.6vh,24px);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.music-artist{color:#a9bdd6;font-size:clamp(12px,1.9vh,16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.music-progress{height:4px;background:#1e2c44;border-radius:4px;margin-top:7px;overflow:hidden}
+.music-progress>div{height:100%;width:0;background:#c41230;border-radius:4px}
+.music-btns{display:flex;gap:10px;align-items:center;flex:none}
+.music-btn{background:#13203a;color:#e8eef7;border:1px solid #22344f;border-radius:999px;width:46px;height:46px;font-size:17px;cursor:pointer}
+.music-btn.main{background:#c41230;border-color:#c41230;width:56px;height:56px;font-size:20px}
 </style>
 </head>
 <body>
@@ -181,6 +192,20 @@ main{display:flex;height:100vh;width:100vw;overflow:hidden}
     </div>
   </section>
 </main>
+<div class="music-bar" id="musicBar">
+  <div class="music-note">♪</div>
+  <div class="music-meta">
+    <div class="music-title" id="musicTitle">재생 중인 음악 없음</div>
+    <div class="music-artist" id="musicArtist">유튜브 뮤직에서 재생하면 여기에 떠요</div>
+    <div class="music-progress"><div id="musicProgressFill"></div></div>
+  </div>
+  <div class="music-btns">
+    <button class="music-btn" id="musicPrev" type="button" aria-label="이전 곡">⏮</button>
+    <button class="music-btn main" id="musicPlay" type="button" aria-label="재생/일시정지">▶</button>
+    <button class="music-btn" id="musicNext" type="button" aria-label="다음 곡">⏭</button>
+  </div>
+</div>
+
 <div class="pop" id="infoPop" role="dialog" aria-label="정보">
   <h3>아침 대시보드 — 정보</h3>
   <p id="infoBody"></p>
@@ -310,6 +335,44 @@ $("#infoClose").addEventListener("click", () => $("#infoPop").classList.remove("
 /* auto-refresh every 30 min (meta refresh is the backstop) */
 let refreshTimer = setTimeout(() => location.reload(), 1800000);
 function resetRefreshTimer(){ clearTimeout(refreshTimer); refreshTimer = setTimeout(() => location.reload(), 1800000); }
+</script>
+<script>
+/* now playing via APK media bridge */
+(function(){
+  var title=document.getElementById('musicTitle'),artist=document.getElementById('musicArtist'),
+      fill=document.getElementById('musicProgressFill'),play=document.getElementById('musicPlay');
+  function bridge(){return window.AndroidMedia||null;}
+  function paint(){
+    var b=bridge();
+    if(!b){title.textContent='재생 중인 음악 없음';artist.textContent='앱(APK)에서 열면 유튜브 뮤직 재생 정보가 떠요';return;}
+    try{
+      var d=JSON.parse(b.getNowPlaying());
+      if(!d.permission){
+        title.textContent='재생 정보를 보려면 권한이 필요해요';
+        artist.textContent='여기를 눌러 알림 접근에서 아침 대시보드를 켜주세요';
+        play.textContent='▶';fill.style.width='0';return;
+      }
+      if(d.title){
+        title.textContent=d.title;
+        artist.textContent=d.artist||'';
+        play.textContent=d.playing?'⏸':'▶';
+        fill.style.width=(d.duration>0?Math.min(100,d.position/d.duration*100):0)+'%';
+      }else{
+        title.textContent='재생 중인 음악 없음';
+        artist.textContent='유튜브 뮤직에서 재생하면 여기에 떠요';
+        play.textContent='▶';fill.style.width='0';
+      }
+    }catch(e){}
+  }
+  document.getElementById('musicBar').addEventListener('click',function(e){
+    var b=bridge();if(!b)return;
+    try{if(!JSON.parse(b.getNowPlaying()).permission)b.openPermissionSettings();}catch(err){}
+  });
+  play.onclick=function(e){e.stopPropagation();var b=bridge();if(b){b.playPause();setTimeout(paint,300);}};
+  document.getElementById('musicNext').onclick=function(e){e.stopPropagation();var b=bridge();if(b){b.next();setTimeout(paint,500);}};
+  document.getElementById('musicPrev').onclick=function(e){e.stopPropagation();var b=bridge();if(b){b.prev();setTimeout(paint,500);}};
+  paint();setInterval(paint,1000);
+})();
 </script>
 </body>
 </html>
