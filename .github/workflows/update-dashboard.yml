@@ -3,8 +3,8 @@ name: Update morning dashboard
 on:
   schedule:
     # 06:30 KST = 21:30 UTC (previous day). GitHub may delay scheduled runs.
-  - cron: "*/30 * * * *"
-workflow_dispatch:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
 
 permissions:
   contents: write
